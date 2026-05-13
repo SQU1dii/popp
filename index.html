@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>SurveyEarn — Paid opinions, fresh style</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Space Grotesk', sans-serif;
+    background-color: #f1f4f9;
+    color: #121826;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+/* main layout – split screen vibe */
+.hero-section {
+    min-height: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.hero-left {
+    flex: 1.2;
+    background: #0B2A35;
+    color: white;
+    padding: 3rem 3rem 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    clip-path: polygon(0% 0%, 100% 0%, 90% 100%, 0% 100%);
+}
+
+.hero-right {
+    flex: 1;
+    background: #FDF9F2;
+    padding: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* floating nav – minimal */
+.float-nav {
+    position: fixed;
+    top: 1rem;
+    right: 1.5rem;
+    z-index: 1000;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(12px);
+    border-radius: 3rem;
+    padding: 0.5rem 1.2rem;
+    display: flex;
+    gap: 1.5rem;
+    border: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+}
+
+.float-nav a {
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: #0B2A35;
+    transition: 0.2s;
+}
+
+.float-nav a:hover {
+    color: #F4A261;
+}
+
+/* left side content */
+.hero-left .logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.hero-left .logo i {
+    color: #F4A261;
+    font-size: 1.8rem;
+}
+
+.hero-left h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+}
+
+.hero-left h1 span {
+    color: #F4A261;
+}
+
+.hero-left .tagline {
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.85;
+}
+
+.hero-left .benefits {
+    list-style: none;
+    margin: 1.5rem 0;
+}
+
+.hero-left .benefits li {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+}
+
+.hero-left .benefits li i {
+    color: #F4A261;
+}
+
+.btn-group {
+    display: flex;
+    gap: 1rem;
+    margin: 1.8rem 0;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 2rem;
+    border-radius: 3rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+
+.btn-light {
+    background: white;
+    color: #0B2A35;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+}
+
+.btn-light:hover {
+    transform: translateY(-3px);
+    background: #F4A261;
+    color: white;
+    border-color: #F4A261;
+}
+
+.btn-outline-light {
+    border-color: rgba(255,255,255,0.4);
+    color: white;
+}
+
+.btn-outline-light:hover {
+    border-color: #F4A261;
+    background: rgba(244,162,97,0.1);
+}
+
+/* right side – earnings visual */
+.earnings-panel {
+    background: white;
+    border-radius: 2rem;
+    padding: 2rem;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 30px 40px -20px rgba(0,0,0,0.15);
+    border: 1px solid #f0eae2;
+    text-align: center;
+}
+
+.earnings-panel i {
+    font-size: 3rem;
+    color: #F4A261;
+    margin-bottom: 0.5rem;
+}
+
+.earnings-panel h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+}
+
+.earnings-panel .small {
+    font-size: 0.75rem;
+    color: #6c7a8e;
+}
+
+.mock-survey {
+    background: #f8f5f0;
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-top: 1.5rem;
+    text-align: left;
+}
+
+.mock-survey p {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.progress-bar {
+    background: #e2e8f0;
+    border-radius: 1rem;
+    height: 8px;
+    width: 100%;
+}
+
+.progress-fill {
+    width: 68%;
+    background: #F4A261;
+    height: 8px;
+    border-radius: 1rem;
+}
+
+/* features – diagonal grid */
+.section {
+    padding: 5rem 2rem;
+}
+
+.section-alt {
+    background: white;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.section-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 3rem;
+    letter-spacing: -0.01em;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+}
+
+.feature-item {
+    background: #FDF9F2;
+    border-radius: 2rem;
+    padding: 2rem;
+    transition: all 0.2s;
+    border: 1px solid #f1e8dd;
+}
+
+.feature-item:hover {
+    transform: translateY(-6px);
+    border-color: #F4A261;
+}
+
+.feature-icon {
+    font-size: 2rem;
+    color: #F4A261;
+    margin-bottom: 1rem;
+}
+
+/* steps – timeline layout */
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: space-between;
+}
+
+.step {
+    flex: 1;
+    background: transparent;
+    border-left: 3px solid #F4A261;
+    padding-left: 1.5rem;
+}
+
+.step .step-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0B2A35;
+    opacity: 0.6;
+    line-height: 1;
+}
+
+.step h3 {
+    margin: 0.5rem 0;
+    font-weight: 700;
+}
+
+/* testimonial – card slider but vertical style? */
+.testimonial-area {
+    background: #0B2A35;
+    color: white;
+    border-radius: 3rem;
+    padding: 2rem;
+    text-align: center;
+}
+
+.testimonial-text {
+    font-size: 1.3rem;
+    font-style: normal;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.testimonial-author {
+    margin-top: 1.5rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+/* FAQ – minimal */
+.faq-item {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1rem 0;
+}
+
+.faq-question {
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 0.5rem 0;
+}
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: 0.3s;
+    color: #5b6e8c;
+    padding: 0;
+}
+
+.faq-item.active .faq-answer {
+    max-height: 120px;
+    padding: 0.5rem 0 1rem;
+}
+
+/* contact – simple row */
+.contact-row {
+    display: flex;
+    gap: 1.5rem;
+    background: #FDF9F2;
+    border-radius: 2rem;
+    padding: 2rem;
+    flex-wrap: wrap;
+}
+
+.contact-info {
+    flex: 1;
+}
+
+.contact-form {
+    flex: 1;
+}
+
+.contact-form input, .contact-form textarea {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 0.8rem;
+    border-radius: 2rem;
+    border: 1px solid #e2e8f0;
+    background: white;
+}
+
+.btn-primary {
+    background: #F4A261;
+    color: #0B2A35;
+    border: none;
+    width: 100%;
+    font-weight: 700;
+}
+
+footer {
+    background: #0B2A35;
+    color: white;
+    text-align: center;
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+/* responsive */
+@media (max-width: 880px) {
+    .hero-section {
+        flex-direction: column;
+    }
+    .hero-left {
+        clip-path: none;
+    }
+    .float-nav {
+        top: 0.5rem;
+        right: 0.5rem;
+        background: rgba(255,255,255,0.9);
+    }
+    .steps {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- floating minimal menu -->
+<div class="float-nav">
+    <a href="#features">Features</a>
+    <a href="#steps">How-to</a>
+    <a href="#testimonials">Reviews</a>
+    <a href="#faq">FAQ</a>
+    <a href="login.html" style="background:#0B2A35; color:white; padding:0.2rem 1rem; border-radius:2rem;">Login</a>
+    <a href="signup.html" style="background:#F4A261; color:#0B2A35; padding:0.2rem 1rem; border-radius:2rem;">Join</a>
+</div>
+
+<!-- Hero split-screen -->
+<div class="hero-section">
+    <div class="hero-left">
+        <div class="logo">
+            <i class="fas fa-poll-h"></i> SurveyEarn
+        </div>
+        <h1>Turn <span>silence</span> into <span>cash</span></h1>
+        <div class="tagline">Get paid for your opinions — real money, real fast.</div>
+        <ul class="benefits">
+            <li><i class="fas fa-check-circle"></i> 100% free, zero tricks</li>
+            <li><i class="fas fa-check-circle"></i> Withdraw from Ksh 500 via M-Pesa</li>
+            <li><i class="fas fa-check-circle"></i> Average survey: Ksh 450 – 2,500</li>
+        </ul>
+        <div class="btn-group">
+            <a href="signup.html" class="btn btn-light">Claim bonus <i class="fas fa-arrow-right"></i></a>
+            <a href="#steps" class="btn btn-outline-light">How it works</a>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.75rem; opacity:0.7;">⭐ 4.9/5 from 2,300+ reviewers</div>
+    </div>
+    <div class="hero-right">
+        <div class="earnings-panel">
+            <i class="fas fa-chart-line"></i>
+            <h3>Ksh 12,450</h3>
+            <div class="small">earned by Anne this week</div>
+            <div class="mock-survey">
+                <p><i class="fas fa-clipboard"></i> Quick survey: Brand feedback</p>
+                <div class="progress-bar"><div class="progress-fill"></div></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.7rem;"><span>Reward: Ksh 840</span><span>2 mins left</span></div>
+            </div>
+            <div style="margin-top: 1rem; font-size: 0.7rem;">✅ 12,000+ payouts this month</div>
+        </div>
+    </div>
+</div>
+
+<!-- Features section (clean) -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-title">Why we're different</div>
+        <div class="feature-grid">
+            <div class="feature-item"><div class="feature-icon"><i class="fas fa-clock"></i></div><h3>Same-day payouts</h3><p>Withdrawals processed within hours, not days.</p></div>
+            <div class="feature-item"><div class="feature-icon"><i class="fas fa-chart-simple"></i></div><h3>Live earnings</h3><p>Real-time balance updates after each survey.</p></div>
+            <div class="feature-item"><div class="feature-icon"><i class="fas fa-user-group"></i></div><h3>Referral 15%</h3><p>Lifetime commission from friends you invite.</p></div>
+            <div class="feature-item"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><h3>Privacy first</h3><p>No spam, no data selling — ever.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- Steps as modern vertical timeline -->
+<section class="section section-alt" id="steps">
+    <div class="container">
+        <div class="section-title">Start earning in 3 moves</div>
+        <div class="steps">
+            <div class="step"><div class="step-number">01</div><h3>Sign up — 40 seconds</h3><p>No credit card, no BS.</p></div>
+            <div class="step"><div class="step-number">02</div><h3>Answer targeted surveys</h3><p>We match you with high-value polls.</p></div>
+            <div class="step"><div class="step-number">03</div><h3>Withdraw to M-Pesa</h3><p>Minimum Ksh 500, 0% fees.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials - bold -->
+<section class="section" id="testimonials">
+    <div class="container">
+        <div class="testimonial-area">
+            <i class="fas fa-quote-left" style="font-size: 2rem; opacity: 0.5;"></i>
+            <div class="testimonial-text" id="testimonialText">“I’ve withdrawn over Ksh 18,000 in 3 months. This is the only survey site that actually delivers.”</div>
+            <div class="testimonial-author">
+                <i class="fas fa-user-circle" style="font-size: 2rem;"></i>
+                <div><strong id="testimonialName">Sarah M.</strong><br>Nairobi, KE</div>
+            </div>
+            <div style="margin-top: 1.5rem;">
+                <button id="prevTesti" style="background: none; border: 1px solid rgba(255,255,255,0.3); color: white; padding: 0.3rem 1rem; border-radius: 2rem; margin-right: 0.5rem;"><i class="fas fa-chevron-left"></i></button>
+                <button id="nextTesti" style="background: none; border: 1px solid rgba(255,255,255,0.3); color: white; padding: 0.3rem 1rem; border-radius: 2rem;"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ minimal -->
+<section class="section section-alt" id="faq">
+    <div class="container">
+        <div class="section-title">You ask, we answer</div>
+        <div class="faq-container">
+            <div class="faq-item"><div class="faq-question">How much can I earn per month? <i class="fas fa-plus"></i></div><div class="faq-answer">Most active users earn Ksh 8,000 – 25,000 monthly. Top earners make over 40k.</div></div>
+            <div class="faq-item"><div class="faq-question">Is there any subscription fee? <i class="fas fa-plus"></i></div><div class="faq-answer">Zero. Registration is 100% free. No hidden upgrades.</div></div>
+            <div class="faq-item"><div class="faq-question">How long until I get paid? <i class="fas fa-plus"></i></div><div class="faq-answer">Withdrawals hit M-Pesa within 24h (often same day).</div></div>
+            <div class="faq-item"><div class="faq-question">What devices can I use? <i class="fas fa-plus"></i></div><div class="faq-answer">Phone, tablet, laptop – any browser works.</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact - simple row -->
+<section class="section">
+    <div class="container">
+        <div class="contact-row">
+            <div class="contact-info">
+                <h3>Need help? 🙌</h3>
+                <p><i class="fas fa-envelope"></i> earn@surveyearn.co.ke</p>
+                <p><i class="fab fa-whatsapp"></i> +254 700 111 222</p>
+                <p>Response within <strong>2 hours</strong> on weekdays.</p>
+            </div>
+            <div class="contact-form">
+                <input type="text" placeholder="Your name" id="cName">
+                <input type="email" placeholder="Email" id="cEmail">
+                <textarea rows="2" placeholder="Message" id="cMsg"></textarea>
+                <button class="btn-primary" id="sendContact">Send message</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 SurveyEarn — turn opinions into income. No spam, just earnings.</p>
+    <p style="margin-top: 0.5rem; font-size: 0.7rem;"><a href="#" style="color: #F4A261;">Privacy</a> | <a href="#" style="color: #F4A261;">Terms</a></p>
+</footer>
+
+<script>
+    // testimonial carousel (simple)
+    const testimonials = [
+        { text: "“I’ve withdrawn over Ksh 18,000 in 3 months. This is the only survey site that actually delivers.”", name: "Sarah M., Nairobi" },
+        { text: "“Perfect for students. I make my weekly shopping money from surveys. Super legit.”", name: "James K., Mombasa" },
+        { text: "“Fast payouts, great support. I recommend to all my friends.”", name: "Faith W., Kisumu" }
+    ];
+    let tIndex = 0;
+    const tText = document.getElementById('testimonialText');
+    const tName = document.getElementById('testimonialName');
+    function updateTesti() {
+        tText.innerText = testimonials[tIndex].text;
+        tName.innerText = testimonials[tIndex].name;
+    }
+    document.getElementById('prevTesti').addEventListener('click', () => {
+        tIndex = (tIndex - 1 + testimonials.length) % testimonials.length;
+        updateTesti();
+    });
+    document.getElementById('nextTesti').addEventListener('click', () => {
+        tIndex = (tIndex + 1) % testimonials.length;
+        updateTesti();
+    });
+    updateTesti();
+
+    // faq toggles
+    const faqs = document.querySelectorAll('.faq-item');
+    faqs.forEach(item => {
+        const q = item.querySelector('.faq-question');
+        q.addEventListener('click', () => {
+            const isOpen = item.classList.contains('active');
+            faqs.forEach(i => i.classList.remove('active'));
+            if (!isOpen) item.classList.add('active');
+        });
+    });
+
+    // contact form
+    document.getElementById('sendContact')?.addEventListener('click', () => {
+        const name = document.getElementById('cName')?.value.trim();
+        const email = document.getElementById('cEmail')?.value.trim();
+        const msg = document.getElementById('cMsg')?.value.trim();
+        if (name && email && msg) {
+            alert(`✅ Thanks ${name}, we'll reply within 2 hours.`);
+            document.getElementById('cName').value = '';
+            document.getElementById('cEmail').value = '';
+            document.getElementById('cMsg').value = '';
+        } else alert('Please fill all fields');
+    });
+</script>
+</body>
+</html>

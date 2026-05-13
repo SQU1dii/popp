@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>SurveyEarn - Surveys | Earn Big Rewards</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.min.css">
+    <style>
+        /* === BASE STYLES === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f6fa;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #fff;
+            border-right: 1px solid #eef2f6;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto;
+            transition: width 0.2s;
+        }
+
+        .sidebar-header {
+            padding: 24px 24px 0;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            font-size: 24px;
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: #4b5563;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 6px;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(249,115,22,0.1));
+            color: #4f46e5;
+        }
+
+        .sidebar-footer {
+            padding: 24px 16px;
+            border-top: 1px solid #eef2f6;
+            margin-top: auto;
+        }
+
+        .earn-card {
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            border-radius: 16px;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .earn-card p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .earn-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .earn-card button {
+            width: 100%;
+            background: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #4f46e5;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        /* Main area */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .topbar {
+            background: #fff;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eef2f6;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .page-title p {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            position: relative;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Dropdown styles */
+        .notif-wrapper, .user-wrapper {
+            position: relative;
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 260px;
+            padding: 12px;
+            display: none;
+            z-index: 100;
+        }
+
+        .dropdown.show {
+            display: block;
+        }
+
+        .user-info {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-info span {
+            font-size: 13px;
+            color: #6b7280;
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .dropdown-item:hover {
+            background: #f3f4f6;
+        }
+
+        .logout {
+            color: #ef4444;
+        }
+
+        .dropdown-title {
+            font-weight: 600;
+            padding: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+        }
+
+        /* Filter tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .filter {
+            padding: 8px 24px;
+            background: #fff;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #eef2f6;
+        }
+
+        .filter.active {
+            background: #4f46e5;
+            color: #fff;
+            border-color: #4f46e5;
+        }
+
+        /* Survey grid */
+        .surveys-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .survey-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #eef2f6;
+        }
+
+        .survey-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+
+        .survey-card.completed {
+            opacity: 0.7;
+            background: #f9fafb;
+            border-color: #e5e7eb;
+        }
+        .survey-card.completed .btn-take {
+            background: #9ca3af;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #eef2ff, #fff);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f46e5;
+            font-size: 24px;
+            border: 1px solid #eef2f6;
+        }
+
+        .badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .badge.free {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .badge.standard {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge.premium {
+            background: #f1e5ff;
+            color: #7c3aed;
+        }
+
+        .survey-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+
+        .survey-meta {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .reward {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 16px 0;
+        }
+
+        .btn-take {
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-take:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+        }
+
+        .survey-time {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-container {
+            background: #fff;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 0;
+            position: relative;
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid #eef2f6;
+            background: #fff;
+            border-radius: 24px 24px 0 0;
+        }
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+            transition: color 0.2s;
+        }
+        .close-modal:hover {
+            color: #4f46e5;
+        }
+        .modal-body {
+            padding: 24px;
+        }
+        .survey-question {
+            margin-bottom: 32px;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1f2937;
+            font-size: 1.1rem;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid #eef2f6;
+        }
+        .option:hover {
+            background: #f3f4f6;
+            border-color: #4f46e5;
+        }
+        .option input {
+            margin: 0;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .option span {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+        .next-btn, .submit-btn, .back-btn {
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 24px;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .back-btn {
+            background: #f3f4f6;
+            color: #4b5563;
+            margin-top: 12px;
+        }
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: #4f46e5;
+        }
+        .loading-spinner i {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Subscription plans */
+        .subscription-plan {
+            border: 1px solid #eef2f6;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .subscription-plan.selected {
+            background: linear-gradient(135deg, rgba(79,70,229,0.15), rgba(249,115,22,0.1));
+            border: 2px solid #4f46e5;
+        }
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .plan-name {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+        .plan-price {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4f46e5;
+        }
+        .plan-features {
+            list-style: none;
+            margin-top: 12px;
+        }
+        .plan-features li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #4b5563;
+            margin-bottom: 8px;
+        }
+        .plan-features li i {
+            width: 18px;
+            font-size: 12px;
+            color: #10b981;
+        }
+        .mpesa-input {
+            margin: 16px 0;
+        }
+        .mpesa-input input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #eef2f6;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .btn {
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .withdraw-input {
+            margin-bottom: 20px;
+        }
+        .withdraw-input label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .withdraw-input input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #eef2f6;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .withdraw-note {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+        .mobile-balance-card {
+            display: none;
+            background: linear-gradient(135deg, #4f46e5, #f97316);
+            border-radius: 20px;
+            padding: 20px;
+            color: #fff;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-top: 1px solid #eef2f6;
+            padding: 10px 0;
+            z-index: 100;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .nav-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #6b7280;
+            font-size: 12px;
+            transition: color 0.2s;
+            gap: 4px;
+        }
+        .nav-link i {
+            font-size: 22px;
+        }
+        .nav-link.active {
+            color: #4f46e5;
+        }
+        .copy-till {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 40px;
+            margin: 12px 0;
+        }
+        .till-number {
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: #f3f4f6;
+            padding: 6px 12px;
+            border-radius: 40px;
+        }
+        .manual-payment-box {
+            background: #fef9e3;
+            border-left: 4px solid #f59e0b;
+            padding: 16px;
+            border-radius: 16px;
+            margin: 16px 0;
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .bottom-nav { display: flex; }
+            .main { margin-bottom: 70px; }
+            .mobile-balance-card { display: block; }
+            .surveys-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            .topbar { padding: 12px 16px; }
+            .content { padding: 16px; padding-bottom: 80px; }
+        }
+        @media (max-width: 640px) {
+            .surveys-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-clipboard-list"></i>
+                <span>SurveyEarn</span>
+            </div>
+        </div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+            <a href="surveys.html" class="nav-item active"><i class="fas fa-list"></i><span>Surveys</span></a>
+            <a href="referrals.html" class="nav-item"><i class="fas fa-user-friends"></i><span>Referrals</span></a>
+            <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+            <a href="help.html" class="nav-item"><i class="fas fa-question-circle"></i><span>Help</span></a>
+        </div>
+        <div class="sidebar-footer">
+            <div class="earn-card">
+                <p>Earned so far</p>
+                <h3 id="earnCardAmount">Ksh 0</h3>
+                <button id="withdrawBtn">Withdraw</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">
+                <h1>Available Surveys</h1>
+                <p>Complete surveys and earn rewards</p>
+            </div>
+            <div class="user-area">
+                <div class="notif-wrapper">
+                    <i class="far fa-bell" id="notifBtn"></i>
+                    <div class="dropdown notif-dropdown" id="notifMenu">
+                        <p class="dropdown-title">Notifications</p>
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <p>No notifications yet</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-wrapper">
+                    <div class="avatar" id="userBtn">EM</div>
+                    <div class="dropdown user-dropdown" id="userMenu">
+                        <div class="user-info">
+                            <strong id="userNameStrong">User</strong>
+                            <span id="userEmailSpan">user@example.com</span>
+                        </div>
+                        <div class="dropdown-item" id="settingsMenuItem"><i class="fas fa-cog"></i> Settings</div>
+                        <div class="dropdown-item logout" id="logoutMenuItem"><i class="fas fa-sign-out-alt"></i> Sign out</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content">
+            <div class="mobile-balance-card" id="mobileBalanceCard">
+                <p>Earned so far</p>
+                <h3 id="mobileEarnAmount">Ksh 0</h3>
+                <button id="mobileWithdrawBtn">Withdraw</button>
+            </div>
+            <div class="filter-tabs">
+                <div class="filter active">All Surveys</div>
+                <div class="filter">Free</div>
+                <div class="filter">Standard</div>
+                <div class="filter">Premium</div>
+            </div>
+            <div class="surveys-grid" id="surveysGrid"></div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="dashboard.html" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+        <a href="surveys.html" class="nav-link active"><i class="fas fa-list"></i><span>Surveys</span></a>
+        <a href="referrals.html" class="nav-link"><i class="fas fa-user-friends"></i><span>Referrals</span></a>
+        <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a>
+        <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i><span>Help</span></a>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="surveyModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header"><h3>Take Survey</h3><button class="close-modal" onclick="closeModal('surveyModal')">&times;</button></div>
+            <div class="modal-body" id="surveyQuestionsContainer"></div>
+        </div>
+    </div>
+    <div id="subscriptionModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header"><h3 id="subscriptionModalTitle">Choose a Subscription Plan</h3><button class="close-modal" onclick="closeModal('subscriptionModal')">&times;</button></div>
+            <div class="modal-body" id="subscriptionContent"></div>
+        </div>
+    </div>
+    <div id="withdrawalModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header"><h3>Withdraw Funds</h3><button class="close-modal" onclick="closeModal('withdrawalModal')">&times;</button></div>
+            <div class="modal-body">
+                <div class="withdraw-input"><label>Available Balance</label><input type="text" id="withdrawBalanceDisplay" readonly style="background:#f9fafb; font-weight:600;"></div>
+                <div class="withdraw-input"><label>Amount to Withdraw (Ksh)</label><input type="number" id="withdrawAmount" placeholder="Min Ksh 10,000" step="100"><div class="withdraw-note">Minimum withdrawal is Ksh 10,000</div></div>
+                <div class="withdraw-input"><label>M-Pesa Number</label><input type="tel" id="withdrawPhone" placeholder="07XXXXXXXX"></div>
+                <button class="btn" id="confirmWithdrawBtn">Request Withdrawal</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.all.min.js"></script>
+    <script>
+        // API endpoints (simulated)
+        const API_ENDPOINTS = {
+            initiatePayment: '/api/initiate-payment',
+            normalizePhone: '/api/normalize-phone',
+            verifyPayment: '/api/verify-payment'
+        };
+
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        function getCurrentUser() {
+            const session = sessionStorage.getItem('loggedInUser');
+            if (!session) return null;
+            const { email } = JSON.parse(session);
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            return users.find(u => u.email === email);
+        }
+
+        function updateUser(user) {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const index = users.findIndex(u => u.email === user.email);
+            if (index !== -1) users[index] = user;
+            localStorage.setItem('users', JSON.stringify(users));
+            sessionStorage.setItem('loggedInUser', JSON.stringify({ email: user.email, name: user.name }));
+        }
+
+        function generateQuestions() {
+            const base = [
+                { text: "How satisfied are you with this brand?", options: ["Very satisfied", "Satisfied", "Neutral", "Dissatisfied"] },
+                { text: "How often do you use their services?", options: ["Daily", "Weekly", "Monthly", "Rarely"] },
+                { text: "Would you recommend them to a friend?", options: ["Definitely", "Probably", "Not sure", "No"] },
+                { text: "What could they improve?", options: ["Customer service", "Pricing", "Product quality", "Availability"] },
+                { text: "How likely are you to use them again?", options: ["Very likely", "Likely", "Unlikely", "Never"] }
+            ];
+            const num = Math.floor(Math.random() * 3) + 3;
+            return base.slice(0, num);
+        }
+
+        // ========== REWARDS INCREASED BY 2000 KSH ==========
+        const freeSurvey = { id: 'surveysplus', title: 'SurveysPlus', reward: 5360, requiredPlan: 'free', questions: generateQuestions(), time: '11 mins' };
+        const standardSurveys = [
+            { id: 'safaricom', title: 'Safaricom M-PESA', reward: 5675, requiredPlan: 'standard', time: '11 mins' },
+            { id: 'market_research', title: 'Market Research', reward: 6047, requiredPlan: 'standard', time: '13 mins' },
+            { id: 'equity', title: 'Equity Bank', reward: 6800, requiredPlan: 'standard', time: '9 mins' },
+            { id: 'kcb', title: 'KCB Bank', reward: 7154, requiredPlan: 'standard', time: '10 mins' },
+            { id: 'coop_bank', title: 'Cooperative Bank', reward: 6620, requiredPlan: 'standard', time: '8 mins' },
+            { id: 'airtel', title: 'Airtel Kenya', reward: 6080, requiredPlan: 'standard', time: '10 mins' },
+            { id: 'telkom', title: 'Telkom Kenya', reward: 6605, requiredPlan: 'standard', time: '9 mins' },
+            { id: 'ncba', title: 'NCBA Bank', reward: 7310, requiredPlan: 'standard', time: '11 mins' },
+            { id: 'imbank', title: 'I&M Bank', reward: 7175, requiredPlan: 'standard', time: '8 mins' },
+            { id: 'family_bank', title: 'Family Bank', reward: 6470, requiredPlan: 'standard', time: '7 mins' },
+            { id: 'dtb', title: 'DTB Kenya', reward: 6980, requiredPlan: 'standard', time: '10 mins' },
+            { id: 'postbank', title: 'Postbank Kenya', reward: 6935, requiredPlan: 'standard', time: '9 mins' }
+        ].map(s => ({ ...s, questions: generateQuestions() }));
+        const premiumSurveys = [
+            { id: 'kenya_airways', title: 'Kenya Airways', reward: 7850, requiredPlan: 'premium', time: '12 mins' },
+            { id: 'jumia', title: 'Jumia Kenya', reward: 8060, requiredPlan: 'premium', time: '10 mins' },
+            { id: 'java_house', title: 'Java House', reward: 8630, requiredPlan: 'premium', time: '8 mins' },
+            { id: 'kplc', title: 'KPLC', reward: 8348, requiredPlan: 'premium', time: '9 mins' },
+            { id: 'village_market', title: 'Village Market', reward: 8810, requiredPlan: 'premium', time: '11 mins' },
+            { id: 'two_rivers', title: 'Two Rivers Mall', reward: 9080, requiredPlan: 'premium', time: '10 mins' }
+        ].map(s => ({ ...s, questions: generateQuestions() }));
+        const surveys = [freeSurvey, ...standardSurveys, ...premiumSurveys];
+
+        function getPlanLevel(planName) {
+            const levels = { 'Basic': 1, 'Standard': 2, 'Standard Plus': 3, 'Premium': 4, 'Premium Plus': 5, 'Platinum': 6 };
+            return levels[planName] || 0;
+        }
+
+        function renderSurveys() {
+            const user = getCurrentUser();
+            const grid = document.getElementById('surveysGrid');
+            if (!grid) return;
+            grid.innerHTML = surveys.map(s => {
+                const completed = user && user.completedSurveys && user.completedSurveys.includes(s.id);
+                const badgeClass = s.requiredPlan === 'free' ? 'free' : (s.requiredPlan === 'standard' ? 'standard' : 'premium');
+                const badgeText = s.requiredPlan === 'free' ? 'Free' : (s.requiredPlan === 'standard' ? 'Standard' : 'Premium');
+                return `<div class="survey-card ${completed ? 'completed' : ''}" data-id="${s.id}">
+                            <div class="card-header">
+                                <div class="card-icon"><i class="fas ${s.requiredPlan === 'free' ? 'fa-file-alt' : 'fa-star'}"></i></div>
+                                <div class="badge ${badgeClass}">${badgeText}</div>
+                            </div>
+                            <div class="survey-title">${s.title}</div>
+                            <div class="survey-meta">${s.questions.length} questions</div>
+                            <div class="reward">Reward Ksh ${s.reward}</div>
+                            <button class="btn-take ${completed ? 'disabled' : ''}" data-id="${s.id}" ${completed ? 'disabled' : ''}>${completed ? 'Completed' : 'Take Survey'}</button>
+                            <div class="survey-time"><i class="far fa-clock"></i> ${s.time}</div>
+                        </div>`;
+            }).join('');
+            document.querySelectorAll('.btn-take').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const surveyId = btn.getAttribute('data-id');
+                    const survey = surveys.find(s => s.id === surveyId);
+                    if (!survey) return;
+                    const user = getCurrentUser();
+                    if (!user) { window.location.href = 'login.html'; return; }
+                    if (user.completedSurveys && user.completedSurveys.includes(survey.id)) {
+                        showToast('You have already completed this survey');
+                        return;
+                    }
+                    startSurvey(survey);
+                });
+            });
+        }
+
+        // Survey taking logic
+        let currentSurvey = null, currentQIndex = 0, surveyAnswers = [], surveyTimer = null;
+        function startSurvey(survey) { currentSurvey = survey; currentQIndex = 0; surveyAnswers = []; showSurveyQuestion(); }
+        function showSurveyQuestion() {
+            const modal = document.getElementById('surveyModal');
+            const container = document.getElementById('surveyQuestionsContainer');
+            if (currentQIndex < currentSurvey.questions.length) {
+                const q = currentSurvey.questions[currentQIndex];
+                let html = `<div class="survey-question"><div class="question-text">${q.text}</div><div class="options">`;
+                q.options.forEach((opt, idx) => {
+                    const checked = surveyAnswers[currentQIndex] === opt ? 'checked' : '';
+                    html += `<label class="option"><input type="radio" name="q${currentQIndex}" value="${opt}" ${checked}><span>${opt}</span></label>`;
+                });
+                html += `</div></div>`;
+                if (currentQIndex < currentSurvey.questions.length - 1) html += `<button class="next-btn" id="nextSurveyBtn">Next</button>`;
+                else html += `<button class="submit-btn" id="submitSurveyBtn">Complete Survey</button>`;
+                container.innerHTML = html;
+                modal.classList.add('active');
+                document.getElementById('nextSurveyBtn')?.addEventListener('click', handleNext);
+                document.getElementById('submitSurveyBtn')?.addEventListener('click', handleSubmit);
+            }
+        }
+        function handleNext() {
+            const selected = document.querySelector(`input[name="q${currentQIndex}"]:checked`);
+            if (!selected) { showToast('Please select an answer'); return; }
+            surveyAnswers[currentQIndex] = selected.value;
+            showLoadingInModal('Loading next question...');
+            if (surveyTimer) clearTimeout(surveyTimer);
+            surveyTimer = setTimeout(() => { currentQIndex++; showSurveyQuestion(); }, 2000);
+        }
+        function handleSubmit() {
+            const selected = document.querySelector(`input[name="q${currentQIndex}"]:checked`);
+            if (!selected) { showToast('Please select an answer'); return; }
+            surveyAnswers[currentQIndex] = selected.value;
+            showLoadingInModal('Submitting your answers...');
+            if (surveyTimer) clearTimeout(surveyTimer);
+            surveyTimer = setTimeout(() => processFinalReward(), 5000);
+        }
+        function showLoadingInModal(message) {
+            document.getElementById('surveyQuestionsContainer').innerHTML = `<div class="loading-spinner"><i class="fas fa-spinner fa-pulse"></i><p>${message}</p></div>`;
+        }
+        function processFinalReward() {
+            const user = getCurrentUser();
+            if (user && !user.completedSurveys.includes(currentSurvey.id)) {
+                const reward = currentSurvey.reward;
+                user.earningsTotal += reward;
+                user.balance += reward;
+                user.surveysCompleted += 1;
+                user.completedSurveys.push(currentSurvey.id);
+                updateUser(user);
+                updateUserUI(user);
+                renderSurveys();
+                closeModal('surveyModal');
+                Swal.fire({ title: '🎉 Survey Completed!', html: `<div><i class="fas fa-check-circle" style="font-size:3rem;color:#10b981"></i><h3>You earned Ksh ${reward}!</h3></div>`, confirmButtonText: 'OK' });
+            } else {
+                closeModal('surveyModal');
+                Swal.fire('Info', 'Survey already completed!', 'info');
+            }
+        }
+
+        // Withdrawal - minimum 10,000
+        function handleWithdrawClick() {
+            const user = getCurrentUser();
+            if (!user) return;
+            if (user.balance < 10000) {
+                showToast('Minimum withdrawal is Ksh 10,000');
+                return;
+            }
+            const needActivation = (user.balance >= 10000) && (!user.activationFeePaid);
+            if (needActivation) showActivationFeeModal();
+            else showWithdrawalModal();
+        }
+        function showWithdrawalModal() {
+            const user = getCurrentUser();
+            if (!user) return;
+            document.getElementById('withdrawBalanceDisplay').value = `Ksh ${user.balance}`;
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('withdrawPhone').value = user.mpesaNumber || '';
+            document.getElementById('withdrawalModal').classList.add('active');
+        }
+        function processWithdrawal() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const phone = document.getElementById('withdrawPhone').value.trim();
+            if (isNaN(amount) || amount < 10000) {
+                showToast('Please enter a valid amount (minimum Ksh 10,000)');
+                return;
+            }
+            if (amount > user.balance) {
+                showToast('Amount exceeds available balance');
+                return;
+            }
+            if (!phone || !/^07\d{8}$/.test(phone)) {
+                showToast('Enter a valid M-Pesa number (07XXXXXXXX)');
+                return;
+            }
+            Swal.fire({ title: 'Processing Withdrawal', html: '<div>Please wait...</div>', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            setTimeout(() => {
+                user.balance -= amount;
+                updateUser(user);
+                updateUserUI(user);
+                closeModal('withdrawalModal');
+                Swal.fire({ title: 'Withdrawal Initiated!', html: `<div><i class="fas fa-clock" style="font-size:2rem;color:#f59e0b;"></i><p>Ksh ${amount} will be sent to ${phone}</p><p>Please allow 24 hours for processing.</p></div>`, confirmButtonText: 'Got it' });
+                document.getElementById('earnCardAmount').innerText = `Ksh ${user.earningsTotal}`;
+                document.getElementById('mobileEarnAmount').innerText = `Ksh ${user.earningsTotal}`;
+            }, 2000);
+        }
+        function showActivationFeeModal() {
+            const modal = document.getElementById('subscriptionModal');
+            const container = document.getElementById('subscriptionContent');
+            document.getElementById('subscriptionModalTitle').innerText = 'One-Time Activation Fee';
+            container.innerHTML = `<div class="manual-payment-box"><i class="fas fa-gem"></i> <strong>One-time activation fee of Ksh 2,000 is required.</strong><p>This fee ensures secure and verified accounts. After payment, you can withdraw any amount anytime.</p></div>
+            <div><p>Enter your M-Pesa number to pay Ksh 2,000.</p></div>
+            <div class="mpesa-input"><input type="tel" id="activationPhone" placeholder="07XXXXXXXX"></div>
+            <button class="btn" id="payActivationBtn">Pay Ksh 2,000</button>
+            <button class="back-btn" id="cancelActivationBtn">Cancel</button>`;
+            modal.classList.add('active');
+            document.getElementById('payActivationBtn').addEventListener('click', async () => {
+                const rawPhone = document.getElementById('activationPhone').value.trim();
+                if (!rawPhone) { showToast('Please enter your M-Pesa number'); return; }
+                let normalizedPhone = rawPhone;
+                Swal.fire({ title: 'Processing Activation', html: '<div>Please wait...</div>', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                try {
+                    // Simulate payment success for demo
+                    setTimeout(() => {
+                        Swal.close();
+                        const user = getCurrentUser();
+                        if (user) { user.activationFeePaid = true; user.mpesaNumber = normalizedPhone; updateUser(user); closeModal('subscriptionModal'); Swal.fire({ title: 'Activation Successful!', text: 'You can now withdraw your funds.', confirmButtonText: 'Proceed' }).then(() => showWithdrawalModal()); }
+                    }, 2000);
+                } catch (err) { Swal.close(); showToast('Payment failed. Please try again.'); }
+            });
+            document.getElementById('cancelActivationBtn').addEventListener('click', () => closeModal('subscriptionModal'));
+        }
+
+        function updateUserUI(user) {
+            if (!user) return;
+            const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            document.querySelector('.avatar').innerText = initials;
+            document.getElementById('userNameStrong').innerText = user.name;
+            document.getElementById('userEmailSpan').innerText = user.email;
+            document.getElementById('earnCardAmount').innerText = `Ksh ${user.earningsTotal}`;
+            document.getElementById('mobileEarnAmount').innerText = `Ksh ${user.earningsTotal}`;
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // Dropdowns
+        const notifBtn = document.getElementById('notifBtn');
+        const notifMenu = document.getElementById('notifMenu');
+        const userBtn = document.getElementById('userBtn');
+        const userMenu = document.getElementById('userMenu');
+        notifBtn?.addEventListener('click', (e) => { e.stopPropagation(); notifMenu.classList.toggle('show'); userMenu.classList.remove('show'); });
+        userBtn?.addEventListener('click', (e) => { e.stopPropagation(); userMenu.classList.toggle('show'); notifMenu.classList.remove('show'); });
+        document.addEventListener('click', function(event) {
+            if (!notifBtn?.contains(event.target) && !notifMenu?.contains(event.target)) notifMenu?.classList.remove('show');
+            if (!userBtn?.contains(event.target) && !userMenu?.contains(event.target)) userMenu?.classList.remove('show');
+        });
+        document.getElementById('settingsMenuItem')?.addEventListener('click', () => window.location.href = 'settings.html');
+        document.getElementById('logoutMenuItem')?.addEventListener('click', () => { sessionStorage.removeItem('loggedInUser'); localStorage.removeItem('rememberedUser'); window.location.href = 'login.html'; });
+        document.getElementById('withdrawBtn')?.addEventListener('click', handleWithdrawClick);
+        document.getElementById('mobileWithdrawBtn')?.addEventListener('click', handleWithdrawClick);
+        document.getElementById('confirmWithdrawBtn')?.addEventListener('click', processWithdrawal);
+
+        // Filter tabs
+        document.querySelectorAll('.filter').forEach(filter => {
+            filter.addEventListener('click', () => {
+                document.querySelectorAll('.filter').forEach(f => f.classList.remove('active'));
+                filter.classList.add('active');
+                const filterText = filter.innerText.toLowerCase();
+                const cards = document.querySelectorAll('.survey-card');
+                cards.forEach((card, idx) => {
+                    const survey = surveys[idx];
+                    if (filterText === 'all surveys') card.style.display = '';
+                    else if (filterText === 'free' && survey.requiredPlan === 'free') card.style.display = '';
+                    else if (filterText === 'standard' && survey.requiredPlan === 'standard') card.style.display = '';
+                    else if (filterText === 'premium' && survey.requiredPlan === 'premium') card.style.display = '';
+                    else card.style.display = 'none';
+                });
+            });
+        });
+
+        // Initialize
+        const user = getCurrentUser();
+        if (!user) window.location.href = 'login.html';
+        else {
+            if (user.activationFeePaid === undefined) user.activationFeePaid = false;
+            if (!user.earningsTotal) user.earningsTotal = 0;
+            if (!user.balance) user.balance = 0;
+            if (!user.completedSurveys) user.completedSurveys = [];
+            if (!user.surveysCompleted) user.surveysCompleted = 0;
+            updateUserUI(user);
+            renderSurveys();
+        }
+        window.closeModal = closeModal;
+    </script>
+</body>
+</html>
