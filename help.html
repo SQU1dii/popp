@@ -831,8 +831,8 @@
                 </div>
                 <div class="withdraw-input">
                     <label>Amount to Withdraw (Ksh)</label>
-                    <input type="number" id="withdrawAmount" placeholder="Min Ksh 500" step="100">
-                    <div class="withdraw-note">Minimum withdrawal is Ksh 500</div>
+                    <input type="number" id="withdrawAmount" placeholder="Min Ksh 5,000" step="100">
+                    <div class="withdraw-note">Minimum withdrawal is Ksh 5,000</div>
                 </div>
                 <div class="withdraw-input">
                     <label>M-Pesa Number</label>
@@ -976,7 +976,7 @@
             document.getElementById('subscriptionModalTitle').innerText = 'Choose a Subscription Plan';
             container.innerHTML = `
                 <div style="margin-bottom: 20px;">
-                    <p>Select a plan that fits your needs. All plans include withdrawals after reaching Ksh 500.</p>
+                    <p>Select a plan that fits your needs. All plans include withdrawals after reaching Ksh 5,000.</p>
                 </div>
                 <div class="subscription-plan" data-plan="basic" data-price="99">
                     <div class="plan-header">
@@ -1132,8 +1132,8 @@
         function showWithdrawalModal() {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 500) {
-                showToast('Minimum withdrawal is Ksh 500');
+            if (user.balance < 5000) {
+                showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
             document.getElementById('withdrawBalanceDisplay').value = `Ksh ${user.balance}`;
@@ -1149,8 +1149,8 @@
             const amount = parseFloat(document.getElementById('withdrawAmount').value);
             const phone = document.getElementById('withdrawPhone').value.trim();
 
-            if (isNaN(amount) || amount < 500) {
-                showToast('Please enter a valid amount (minimum Ksh 500)');
+            if (isNaN(amount) || amount < 5000) {
+                showToast('Please enter a valid amount (minimum Ksh 5,000)');
                 return;
             }
             if (amount > user.balance) {
@@ -1194,7 +1194,7 @@
             { category: "getting-started", question: "How do I start taking surveys?", answer: "Log in to your account and go to the Surveys page. Click \"Take Survey\" on any available survey and follow the instructions. Earnings are added automatically upon completion." },
             { category: "getting-started", question: "What are the requirements to join SurveyEarn?", answer: "Anyone aged 18+ with a valid email address can join. Registration is free and takes less than 2 minutes." },
             { category: "earnings", question: "How much can I earn per survey?", answer: "Survey rewards vary by type. System surveys (free) offer Ksh 170–199, while premium surveys can earn you Ksh 350–760 per survey. Higher rewards are available for longer surveys." },
-            { category: "payments", question: "When and how can I withdraw my earnings?", answer: "Withdrawals are available once you reach a minimum of Ksh 500. You can withdraw via M-Pesa, PayPal, or bank transfer. Payments are processed within 24-48 hours." },
+            { category: "payments", question: "When and how can I withdraw my earnings?", answer: "Withdrawals are available once you reach a minimum of Ksh 5,000. You can withdraw via M-Pesa. Payments are processed within 24-48 hours." },
             { category: "survey-taking", question: "Why do I have to wait 7 seconds between questions?", answer: "This is a quality measure to prevent random clicking and ensure thoughtful responses. It helps maintain high data quality for our clients." },
             { category: "technical", question: "What happens if I lose internet connection during a survey?", answer: "If you reconnect within a few minutes, you may be able to resume. Otherwise, the survey may be lost. We recommend a stable connection before starting." },
             { category: "account", question: "How do I update my profile information?", answer: "Go to Settings and click on Profile Information. You can edit your name, email, and other details. Keep your profile complete to receive relevant surveys." },
@@ -1288,8 +1288,8 @@
         document.getElementById('withdrawBtn').addEventListener('click', () => {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 500) {
-                showToast('Minimum withdrawal is Ksh 500');
+            if (user.balance < 5000) {
+                showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
             if (!user.subscription) {
@@ -1302,8 +1302,8 @@
         document.getElementById('mobileWithdrawBtn').addEventListener('click', () => {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 500) {
-                showToast('Minimum withdrawal is Ksh 500');
+            if (user.balance < 5000) {
+                showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
             if (!user.subscription) {

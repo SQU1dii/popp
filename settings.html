@@ -935,8 +935,8 @@
                 </div>
                 <div class="withdraw-input">
                     <label>Amount to Withdraw (Ksh)</label>
-                    <input type="number" id="withdrawAmount" placeholder="Min Ksh 500" step="100">
-                    <div class="withdraw-note">Minimum withdrawal is Ksh 500</div>
+                    <input type="number" id="withdrawAmount" placeholder="Min Ksh 5,000" step="100">
+                    <div class="withdraw-note">Minimum withdrawal is Ksh 5,000</div>
                 </div>
                 <div class="withdraw-input">
                     <label>M-Pesa Number</label>
@@ -1390,8 +1390,8 @@
         function showWithdrawalModal() {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 500) {
-                showToast('Minimum withdrawal is Ksh 500');
+            if (user.balance < 5000) {
+                showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
             if (!user.mpesaNumber) {
@@ -1411,8 +1411,8 @@
             const amount = parseFloat(document.getElementById('withdrawAmount').value);
             const phone = document.getElementById('withdrawPhone').value.trim();
 
-            if (isNaN(amount) || amount < 500) {
-                showToast('Please enter a valid amount (minimum Ksh 500)');
+            if (isNaN(amount) || amount < 5000) {
+                showToast('Please enter a valid amount (minimum Ksh 5,000)');
                 return;
             }
             if (amount > user.balance) {
@@ -1524,8 +1524,8 @@
         document.getElementById('withdrawBtn').addEventListener('click', () => {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 500) {
-                showToast('Minimum withdrawal is Ksh 500');
+            if (user.balance < 5000) {
+                showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
             if (!user.mpesaNumber) {
@@ -1542,8 +1542,8 @@
         document.getElementById('withdrawSettingsBtn').addEventListener('click', () => {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 500) {
-                showToast('Minimum withdrawal is Ksh 500');
+            if (user.balance < 5000) {
+                showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
             if (!user.mpesaNumber) {
@@ -1560,8 +1560,8 @@
         document.getElementById('mobileWithdrawBtn').addEventListener('click', () => {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 500) {
-                showToast('Minimum withdrawal is Ksh 500');
+            if (user.balance < 5000) {
+                showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
             if (!user.mpesaNumber) {
