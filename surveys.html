@@ -979,7 +979,11 @@
             grid.innerHTML = surveys.map(s => {
                 const completed = user && user.completedSurveys && user.completedSurveys.includes(s.id);
                 const isFree = s.requiredPlan === 'free';
-                const isLocked = !isFree && planLevel === 0;
+                // standard needs level >= 1 (any paid plan), premium needs level >= 4
+                const isLocked = !isFree && (
+                    (s.requiredPlan === 'standard' && planLevel < 1) ||
+                    (s.requiredPlan === 'premium' && planLevel < 4)
+                );
                 const badgeClass = isFree ? 'free' : (s.requiredPlan === 'standard' ? 'standard' : 'premium');
                 const badgeText = isFree ? 'Free' : (s.requiredPlan === 'standard' ? 'Standard' : 'Premium');
                 return `<div class="survey-card ${completed ? 'completed' : ''}" data-id="${s.id}" style="position:relative;">
@@ -1079,7 +1083,8 @@
         function handleWithdrawClick() {
             const user = getCurrentUser();
             if (!user) return;
-            if (user.balance < 5000) {
+            const balance = parseFloat(user.balance) || 0;
+            if (balance < 5000) {
                 showToast('Minimum withdrawal is Ksh 5,000');
                 return;
             }
