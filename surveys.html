@@ -1220,6 +1220,18 @@
                 </div>`;
             }).join('');
 
+            // Auto-select the recommended plan based on survey type
+            const defaultPlanName = requiredTier === 'premium' ? 'Premium' : 'Standard';
+            const defaultRow = plansList.querySelector(`[data-plan="${defaultPlanName}"]`);
+            if (defaultRow) {
+                defaultRow.classList.add('sub-plan-selected');
+                selectedPlan = PLANS.find(p => p.name === defaultPlanName);
+                const paySection = body.querySelector('#upgradePaySection');
+                body.querySelector('#confirmUpgradeBtn').innerText = `Pay Ksh ${selectedPlan.price} & Continue`;
+                paySection.style.display = 'block';
+                body.querySelector('#upgradeMpesaPhone').value = getCurrentUser()?.mpesaNumber || '';
+            }
+
             plansList.querySelectorAll('.sub-plan-row').forEach(row => {
                 row.addEventListener('click', () => {
                     // clear all highlights
