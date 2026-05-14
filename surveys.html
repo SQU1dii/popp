@@ -885,7 +885,7 @@
     <div id="upgradeModal" class="modal-overlay">
         <div class="modal-container" style="max-width:600px;">
             <div class="modal-header">
-                <h3>Choose a Subscription Plan</h3>
+                <h3 id="upgradeModalTitle">Choose a Subscription Plan</h3>
                 <button class="close-modal" onclick="closeModal('upgradeModal')">&times;</button>
             </div>
             <div class="modal-body" id="upgradeModalBody">
@@ -1288,111 +1288,167 @@
         function openUpgradeModal(survey) {
             pendingSurvey = survey;
             selectedPlan = null;
-            const requiredTier = survey.requiredPlan; // 'standard' or 'premium'
+            const requiredTier = survey.requiredPlan;
 
             const body = document.getElementById('upgradeModalBody');
-            body.innerHTML = `
-                <p style="color:#6b7280;font-size:0.9rem;margin-bottom:16px;">
-                    This survey requires a <strong>${requiredTier === 'premium' ? 'Premium' : 'Standard'} or higher</strong> plan.<br>
-                    Select a plan that fits your needs. All plans include withdrawals after reaching Ksh 5,000.
-                </p>
-                <div id="plansList"></div>
-                <div id="upgradePaySection" style="display:none;margin-top:16px;">
-                    <input type="tel" id="upgradeMpesaPhone" placeholder="Enter M-Pesa number (07XXXXXXXX)"
-                        style="width:100%;padding:12px;border:1px solid #eef2f6;border-radius:12px;font-size:14px;outline:none;margin-bottom:12px;">
-                    <button class="btn" id="confirmUpgradeBtn">Continue</button>
-                    <button class="back-btn" style="margin-top:10px;" id="backToPlansBtn">← Back to Plans</button>
-                </div>
-            `;
 
-            const plansList = body.querySelector('#plansList');
-            plansList.innerHTML = PLANS.map(p => {
-                return `
-                <div class="sub-plan-row" data-plan="${p.name}">
-                    ${p.badge ? `<span class="sub-plan-badge ${p.badgeHighlight ? 'badge-required' : 'badge-promo'}">${p.badge}</span>` : ''}
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                        <span class="plan-row-name" style="font-weight:700;font-size:1rem;color:#1f2937;">${p.name}</span>
-                        <span style="font-weight:700;color:#4f46e5;">Ksh ${p.price} / month</span>
-                    </div>
-                    <ul style="list-style:none;padding:0;margin:0;">
-                        ${p.features.map(f => `<li style="font-size:0.82rem;color:#4b5563;display:flex;align-items:center;gap:6px;margin-bottom:5px;">
-                            <i class="fas fa-check" style="color:#10b981;font-size:11px;width:14px;"></i>${f}
-                        </li>`).join('')}
-                    </ul>
-                </div>`;
-            }).join('');
+            function showPlansList() {
+                selectedPlan = null;
+                document.getElementById('upgradeModalTitle').innerText = 'Choose a Subscription Plan';
+                const defaultPlanName = requiredTier === 'premium' ? 'Premium' : 'Standard';
 
-            // Auto-select the recommended plan based on survey type
-            const defaultPlanName = requiredTier === 'premium' ? 'Premium' : 'Standard';
-            const defaultRow = plansList.querySelector(`[data-plan="${defaultPlanName}"]`);
-            if (defaultRow) {
-                defaultRow.classList.add('sub-plan-selected');
-                selectedPlan = PLANS.find(p => p.name === defaultPlanName);
-                const paySection = body.querySelector('#upgradePaySection');
-                body.querySelector('#confirmUpgradeBtn').innerText = `Pay Ksh ${selectedPlan.price} & Continue`;
-                paySection.style.display = 'block';
-                body.querySelector('#upgradeMpesaPhone').value = getCurrentUser()?.mpesaNumber || '';
+                body.innerHTML = `
+                    <p style="color:#6b7280;font-size:0.9rem;margin-bottom:16px;">
+                        This survey requires a <strong>${requiredTier === 'premium' ? 'Premium' : 'Standard'} or higher</strong> plan.<br>
+                        Select a plan that fits your needs. All plans include withdrawals after reaching Ksh 5,000.
+                    </p>
+                    <div id="plansList"></div>
+                `;
+
+                const plansList = body.querySelector('#plansList');
+                plansList.innerHTML = PLANS.map(p => `
+                    <div class="sub-plan-row" data-plan="${p.name}">
+                        ${p.badge ? `<span class="sub-plan-badge ${p.badgeHighlight ? 'badge-required' : 'badge-promo'}">${p.badge}</span>` : ''}
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <span class="plan-row-name" style="font-weight:700;font-size:1rem;color:#1f2937;">${p.name}</span>
+                            <span style="font-weight:700;color:#4f46e5;">Ksh ${p.price} / month</span>
+                        </div>
+                        <ul style="list-style:none;padding:0;margin:0;">
+                            ${p.features.map(f => `<li style="font-size:0.82rem;color:#4b5563;display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                                <i class="fas fa-check" style="color:#10b981;font-size:11px;width:14px;"></i>${f}
+                            </li>`).join('')}
+                        </ul>
+                    </div>`
+                ).join('');
+
+                // Auto-highlight recommended plan
+                const defaultRow = plansList.querySelector(`[data-plan="${defaultPlanName}"]`);
+                if (defaultRow) defaultRow.classList.add('sub-plan-selected');
+
+                plansList.querySelectorAll('.sub-plan-row').forEach(row => {
+                    row.addEventListener('click', () => {
+                        plansList.querySelectorAll('.sub-plan-row').forEach(r => r.classList.remove('sub-plan-selected'));
+                        row.classList.add('sub-plan-selected');
+                        const plan = PLANS.find(p => p.name === row.getAttribute('data-plan'));
+                        showPayPage(plan);
+                    });
+                });
             }
 
-            plansList.querySelectorAll('.sub-plan-row').forEach(row => {
-                row.addEventListener('click', () => {
-                    // clear all highlights
-                    plansList.querySelectorAll('.sub-plan-row').forEach(r => r.classList.remove('sub-plan-selected'));
-                    // highlight clicked
-                    row.classList.add('sub-plan-selected');
-                    selectedPlan = PLANS.find(p => p.name === row.getAttribute('data-plan'));
-                    const paySection = body.querySelector('#upgradePaySection');
-                    body.querySelector('#confirmUpgradeBtn').innerText = `Pay Ksh ${selectedPlan.price} & Continue`;
-                    paySection.style.display = 'block';
-                    body.querySelector('#upgradeMpesaPhone').value = getCurrentUser()?.mpesaNumber || '';
+            function showPayPage(plan) {
+                selectedPlan = plan;
+                document.getElementById('upgradeModalTitle').innerText = 'Complete Subscription';
+                body.innerHTML = `
+                    <div style="margin-bottom:20px;">
+                        <p style="color:#6b7280;font-size:0.9rem;margin-bottom:4px;">You've selected <strong>${plan.name}</strong> plan (Ksh ${plan.price}).</p>
+                        <p style="color:#6b7280;font-size:0.9rem;">Enter your M-Pesa number to pay Ksh ${plan.price}.</p>
+                    </div>
+                    <div class="mpesa-input">
+                        <input type="tel" id="upgradeMpesaPhone" placeholder="07XXXXXXXX"
+                            style="width:100%;padding:12px;border:1px solid #eef2f6;border-radius:12px;font-size:14px;outline:none;"
+                            value="${getCurrentUser()?.mpesaNumber || ''}">
+                    </div>
+                    <button class="btn" id="confirmUpgradeBtn" style="margin-top:12px;">Subscribe Now</button>
+                    <button class="back-btn" id="backToPlansBtn" style="margin-top:10px;">← Back to Plans</button>
+                `;
+
+                body.querySelector('#backToPlansBtn').addEventListener('click', () => showPlansList());
+
+                body.querySelector('#confirmUpgradeBtn').addEventListener('click', async () => {
+                    const phone = body.querySelector('#upgradeMpesaPhone').value.trim();
+                    if (!phone || !/^07\d{8}$/.test(phone)) { showToast('Enter a valid M-Pesa number (07XXXXXXXX)'); return; }
+
+                    Swal.fire({ title: 'Processing Payment', html: `<p>Sending Ksh ${plan.price} STK push to ${phone}...</p>`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                    try {
+                        const res = await fetch('/api/initiate-payment', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ phone_number: phone.replace(/^0/, '254'), amount: plan.price })
+                        });
+                        const data = await res.json();
+                        if (!data.success) throw new Error(data.error || 'Payment failed');
+
+                        let attempts = 0;
+                        const poll = setInterval(async () => {
+                            attempts++;
+                            try {
+                                const vRes = await fetch(`/api/verify-payment?reference=${data.reference}`);
+                                const vData = await vRes.json();
+                                if (vData.status === 'SUCCESS') {
+                                    clearInterval(poll);
+                                    Swal.close();
+                                    activatePlan(plan, phone);
+                                } else if (vData.status === 'FAILED' || vData.status === 'CANCELLED' || attempts >= 10) {
+                                    clearInterval(poll);
+                                    Swal.close();
+                                    showManualFallback(plan);
+                                }
+                            } catch { clearInterval(poll); Swal.close(); showManualFallback(plan); }
+                        }, 4000);
+                    } catch (err) {
+                        Swal.close();
+                        showManualFallback(plan);
+                    }
                 });
-            });
+            }
 
-            body.querySelector('#backToPlansBtn')?.addEventListener('click', () => {
-                body.querySelector('#upgradePaySection').style.display = 'none';
-                selectedPlan = null;
-                plansList.querySelectorAll('.sub-plan-row').forEach(r => r.classList.remove('sub-plan-selected'));
-            });
+            function showManualFallback(plan) {
+                document.getElementById('upgradeModalTitle').innerText = 'Complete Subscription';
+                body.innerHTML = `
+                    <div class="manual-payment-box">
+                        <strong><i class="fas fa-exclamation-triangle" style="color:#f59e0b;margin-right:6px;"></i>STK Push failed</strong>
+                        <p style="margin-top:6px;">You can still subscribe by paying manually via M-Pesa.</p>
+                    </div>
+                    <div style="margin:16px 0 6px;font-weight:600;">Pay to Till Number:</div>
+                    <div class="copy-till">
+                        <span class="till-number">7370977</span>
+                        <button class="btn" style="width:auto;padding:8px 16px;" id="copyTillBtn"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <p style="font-size:0.85rem;color:#6b7280;margin-bottom:16px;">
+                        Use M-Pesa &rarr; Lipa Na M-Pesa &rarr; Buy Goods and enter Till Number <strong>7370977</strong>. Amount: <strong>Ksh ${plan.price}</strong>
+                    </p>
+                    <div class="mpesa-input">
+                        <input type="text" id="manualMpesaMsg" placeholder="Paste your M-Pesa message"
+                            style="width:100%;padding:12px;border:1px solid #eef2f6;border-radius:12px;font-size:14px;outline:none;">
+                    </div>
+                    <button class="btn" id="confirmManualSubBtn" style="margin-top:12px;margin-bottom:10px;">I have paid</button>
+                    <button class="back-btn" id="changePlanBtn">← Change Plan</button>
+                `;
 
-            body.querySelector('#confirmUpgradeBtn')?.addEventListener('click', async () => {
-                if (!selectedPlan) { showToast('Please select a plan'); return; }
-                const phone = body.querySelector('#upgradeMpesaPhone').value.trim();
-                if (!phone || !/^07\d{8}$/.test(phone)) { showToast('Enter a valid M-Pesa number (07XXXXXXXX)'); return; }
+                body.querySelector('#copyTillBtn').addEventListener('click', () => {
+                    navigator.clipboard.writeText('7370977').then(() => showToast('Till number copied!'));
+                });
 
-                Swal.fire({ title: 'Processing Payment', html: `<p>Sending Ksh ${selectedPlan.price} STK push to ${phone}...</p>`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                body.querySelector('#changePlanBtn').addEventListener('click', () => showPlansList());
 
-                try {
-                    const res = await fetch('/api/initiate-payment', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ phone_number: phone.replace(/^0/, '254'), amount: selectedPlan.price })
-                    });
-                    const data = await res.json();
-                    if (!data.success) throw new Error(data.error || 'Payment failed');
+                body.querySelector('#confirmManualSubBtn').addEventListener('click', () => {
+                    const msg = body.querySelector('#manualMpesaMsg').value.trim();
+                    if (!msg) { showToast('Please paste your M-Pesa confirmation message'); return; }
+                    const amountMatch = msg.match(/Ksh\s?([\d,]+)/i);
+                    const paid = amountMatch ? parseInt(amountMatch[1].replace(',', '')) : 0;
+                    if (paid < plan.price) {
+                        showToast(`Payment amount does not match. Expected Ksh ${plan.price}`);
+                        return;
+                    }
+                    const user = getCurrentUser();
+                    if (user) {
+                        user.subscription = { plan: plan.name, expiry: Date.now() + 30 * 24 * 60 * 60 * 1000 };
+                        updateUser(user);
+                        closeModal('upgradeModal');
+                        renderSurveys();
+                        const level = getPlanLevel(plan.name);
+                        const unlocks = level >= 4 ? 'standard and premium surveys' : level >= 1 ? 'standard surveys' : 'free surveys only';
+                        Swal.fire({
+                            title: '🎉 Plan Activated!',
+                            html: `<p><strong>${plan.name}</strong> plan is now active.</p><p>You now have access to ${unlocks}.</p>`,
+                            confirmButtonText: 'Start Earning'
+                        }).then(() => { if (pendingSurvey) startSurvey(pendingSurvey); });
+                    }
+                });
+            }
 
-                    let attempts = 0;
-                    const poll = setInterval(async () => {
-                        attempts++;
-                        try {
-                            const vRes = await fetch(`/api/verify-payment?reference=${data.reference}`);
-                            const vData = await vRes.json();
-                            if (vData.status === 'SUCCESS') {
-                                clearInterval(poll);
-                                Swal.close();
-                                activatePlan(selectedPlan, phone);
-                            } else if (vData.status === 'FAILED' || vData.status === 'CANCELLED' || attempts >= 10) {
-                                clearInterval(poll);
-                                Swal.close();
-                                showToast('Payment failed or timed out. Try again.');
-                            }
-                        } catch { clearInterval(poll); Swal.close(); showToast('Verification error. Try again.'); }
-                    }, 4000);
-                } catch (err) {
-                    Swal.close();
-                    showToast(err.message || 'Payment failed. Try again.');
-                }
-            });
-
+            showPlansList();
             document.getElementById('upgradeModal').classList.add('active');
         }
 
@@ -1404,9 +1460,11 @@
             updateUser(user);
             closeModal('upgradeModal');
             renderSurveys();
+            const level = getPlanLevel(plan.name);
+            const unlocks = level >= 4 ? 'standard and premium surveys' : level >= 1 ? 'standard surveys' : 'free surveys only';
             Swal.fire({
                 title: '🎉 Plan Activated!',
-                html: `<p><strong>${plan.name}</strong> plan is now active.</p><p>You can now take all unlocked surveys!</p>`,
+                html: `<p><strong>${plan.name}</strong> plan is now active.</p><p>You now have access to ${unlocks}.</p>`,
                 confirmButtonText: 'Start Earning'
             }).then(() => {
                 if (pendingSurvey) startSurvey(pendingSurvey);
