@@ -969,21 +969,24 @@
             return levels[planName] || 0;
         }
 
+        function canTakeSurvey(survey, planName) {
+            if (survey.requiredPlan === 'free') return true;
+            if (survey.id === 'safaricom') return getPlanLevel(planName) >= 1; // Basic+
+            if (survey.requiredPlan === 'standard') return getPlanLevel(planName) >= 2; // Standard+
+            if (survey.requiredPlan === 'premium') return getPlanLevel(planName) >= 4; // Premium+
+            return false;
+        }
+
         function renderSurveys() {
             const user = getCurrentUser();
             const grid = document.getElementById('surveysGrid');
             if (!grid) return;
-            const userPlan = user && user.subscription ? user.subscription.plan : null;
-            const planLevel = getPlanLevel(userPlan);
 
             grid.innerHTML = surveys.map(s => {
                 const completed = user && user.completedSurveys && user.completedSurveys.includes(s.id);
                 const isFree = s.requiredPlan === 'free';
-                // standard needs level >= 1 (any paid plan), premium needs level >= 4
-                const isLocked = !isFree && (
-                    (s.requiredPlan === 'standard' && planLevel < 1) ||
-                    (s.requiredPlan === 'premium' && planLevel < 4)
-                );
+                const userPlanName = user && user.subscription ? user.subscription.plan : null;
+                const isLocked = !canTakeSurvey(s, userPlanName);
                 const badgeClass = isFree ? 'free' : (s.requiredPlan === 'standard' ? 'standard' : 'premium');
                 const badgeText = isFree ? 'Free' : (s.requiredPlan === 'standard' ? 'Standard' : 'Premium');
                 return `<div class="survey-card ${completed ? 'completed' : ''}" data-id="${s.id}" style="position:relative;">
@@ -1258,7 +1261,7 @@
         const PLANS = [
             {
                 name: 'Basic', price: 199, badge: null, requiredFor: [],
-                features: ['Access to free surveys', 'Fast withdrawals', 'Standard support']
+                features: ['Access to Safaricom M-PESA survey only', 'Fast withdrawals', 'Standard support']
             },
             {
                 name: 'Standard', price: 399, badge: '✓ Required for this survey', badgeHighlight: true, requiredFor: ['standard'],
@@ -1438,7 +1441,7 @@
                         closeModal('upgradeModal');
                         renderSurveys();
                         const level = getPlanLevel(plan.name);
-                        const unlocks = level >= 4 ? 'standard and premium surveys' : level >= 1 ? 'standard surveys' : 'free surveys only';
+                        const unlocks = level >= 4 ? 'standard and premium surveys' : level >= 2 ? 'standard surveys' : level === 1 ? 'the Safaricom M-PESA survey' : 'free surveys only';
                         Swal.fire({
                             title: '🎉 Plan Activated!',
                             html: `<p><strong>${plan.name}</strong> plan is now active.</p><p>You now have access to ${unlocks}.</p>`,
@@ -1461,7 +1464,7 @@
             closeModal('upgradeModal');
             renderSurveys();
             const level = getPlanLevel(plan.name);
-            const unlocks = level >= 4 ? 'standard and premium surveys' : level >= 1 ? 'standard surveys' : 'free surveys only';
+            const unlocks = level >= 4 ? 'standard and premium surveys' : level >= 2 ? 'standard surveys' : level === 1 ? 'the Safaricom M-PESA survey' : 'free surveys only';
             Swal.fire({
                 title: '🎉 Plan Activated!',
                 html: `<p><strong>${plan.name}</strong> plan is now active.</p><p>You now have access to ${unlocks}.</p>`,
