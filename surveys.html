@@ -875,7 +875,7 @@
             <div class="modal-body">
                 <div class="withdraw-input"><label>Available Balance</label><input type="text" id="withdrawBalanceDisplay" readonly style="background:#f9fafb; font-weight:600;"></div>
                 <div class="withdraw-input"><label>Amount to Withdraw (Ksh)</label><input type="number" id="withdrawAmount" placeholder="Min Ksh 5,000" step="100"><div class="withdraw-note">Minimum withdrawal is Ksh 5,000</div></div>
-                <div class="withdraw-input"><label>M-Pesa Number</label><input type="tel" id="withdrawPhone" placeholder="07XXXXXXXX"></div>
+                <div class="withdraw-input"><label>M-Pesa Number</label><input type="tel" id="withdrawPhone" placeholder="07XXXXXXXX or 01XXXXXXXX"></div>
                 <button class="btn" id="confirmWithdrawBtn">Request Withdrawal</button>
             </div>
         </div>
@@ -1118,8 +1118,8 @@
                 showToast('Amount exceeds available balance');
                 return;
             }
-            if (!phone || !/^07\d{8}$/.test(phone)) {
-                showToast('Enter a valid M-Pesa number (07XXXXXXXX)');
+            if (!phone || !/^0[17]\d{8}$/.test(phone)) {
+                showToast('Enter a valid M-Pesa number (07XXXXXXXX or 01XXXXXXXX)');
                 return;
             }
             Swal.fire({ title: 'Processing Withdrawal', html: '<div>Please wait...</div>', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
@@ -1155,8 +1155,8 @@
 
                 document.getElementById('payActivationBtn').addEventListener('click', async () => {
                     const rawPhone = document.getElementById('activationPhone').value.trim();
-                    if (!rawPhone || !/^07\d{8}$/.test(rawPhone)) {
-                        showToast('Please enter a valid M-Pesa number (07XXXXXXXX)');
+                    if (!rawPhone || !/^0[17]\d{8}$/.test(rawPhone)) {
+                        showToast('Please enter a valid M-Pesa number (07XXXXXXXX or 01XXXXXXXX)');
                         return;
                     }
                     const phone254 = rawPhone.replace(/^0/, '254');
@@ -1359,7 +1359,7 @@
 
                 body.querySelector('#confirmUpgradeBtn').addEventListener('click', async () => {
                     const phone = body.querySelector('#upgradeMpesaPhone').value.trim();
-                    if (!phone || !/^07\d{8}$/.test(phone)) { showToast('Enter a valid M-Pesa number (07XXXXXXXX)'); return; }
+                    if (!phone || !/^0[17]\d{8}$/.test(phone)) { showToast('Enter a valid M-Pesa number (07XXXXXXXX or 01XXXXXXXX)'); return; }
 
                     Swal.fire({ title: 'Processing Payment', html: `<p>Sending Ksh ${plan.price} STK push to ${phone}...</p>`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
