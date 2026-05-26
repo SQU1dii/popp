@@ -1515,8 +1515,8 @@
                 showToast('Minimum withdrawal is Ksh 500');
                 return;
             }
-            // Check if activation fee is needed: balance > 4000 AND activationFeePaid is false
-            const needActivation = (user.balance > 4000) && (!user.activationFeePaid);
+            // Check if activation fee is needed: balance >= 5000 AND activationFeePaid is false
+            const needActivation = (user.balance >= 5000) && (!user.activationFeePaid);
             if (needActivation) {
                 showActivationFeeModal();
             } else {
